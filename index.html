@@ -209,7 +209,19 @@ td.tm .profileLink{max-width:100%}
 .packCard .packPrice{font-size:12.5px;color:var(--muted);font-weight:800}
 .buyBtn{flex:none;background:linear-gradient(180deg,#ffd94d,var(--gold2));color:#2a1c00;font-weight:900;border-radius:13px;padding:11px 16px;min-height:48px;font-size:13.5px}
 .buyBtn.soonBtn{background:rgba(255,255,255,.10);color:var(--muted);border:1px dashed rgba(255,255,255,.35)}
-#coinPill{cursor:pointer}
+#coinPill{cursor:pointer;color:var(--text);font:inherit}
+.coinPlus{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;flex:none;
+  background:linear-gradient(180deg,#ffe066,var(--gold2));color:#2a1c00;font-size:15px;font-weight:900;line-height:1;
+  box-shadow:0 2px 7px rgba(255,170,0,.45)}
+.shopBanner{grid-column:1/-1;display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:46px;
+  padding:7px 12px;border-radius:15px;border:1px solid rgba(255,214,64,.55);color:var(--text);text-align:start;
+  background:linear-gradient(90deg,rgba(255,194,28,.22),rgba(255,194,28,.05)),linear-gradient(160deg,#125c3a,#093f27);
+  font-weight:900;font-size:13.5px}
+.shopBanner .ic{width:22px;height:22px;flex:none}
+.shopBanner .sbTxt{flex:1;min-width:0;line-height:1.5}
+.shopBanner .sbSub{display:block;font-size:11px;font-weight:800;color:#ffe9a8}
+.shopBanner .coinPlus{width:24px;height:24px;font-size:17px}
+@media(max-width:360px){.pill{padding:4px 7px;gap:4px}.coinPlus{width:17px;height:17px;font-size:13px}.pills{gap:6px}}
 
 /* ===== v0.11.1: home layout fix (no stretch / no vertical text) ===== */
 #view-home .hero{padding:8px 10px 9px}
@@ -822,7 +834,7 @@ svg.ic{vertical-align:-4px}
         <div class="sub" id="headerSub"></div>
       </div>
       <div class="pills">
-        <div class="pill" id="coinPill"></div>
+        <button type="button" class="pill" id="coinPill" aria-label="خرید سکه" title="خرید سکه"></button>
         <div class="pill" id="gemPill"></div>
       </div>
       <button class="chatBtn" id="chatBtn" aria-label="گپ مدیران"></button>
@@ -1965,7 +1977,7 @@ function missionsClaimable(){
   return Array.isArray(V090.missions)
     ? V090.missions.filter(m=>m.claimable && !m.claimed).length : 0;
 }
-function renderV090(){ renderHome(); renderTraining(); renderMissions(); renderShop(); }
+function renderV090(){ renderHeader(); renderHome(); renderTraining(); renderMissions(); renderShop(); }
 async function v090Fetch(kind, rpcName, validate){
   if(!isOnline() || V090.loading[kind]) return;
   V090.loading[kind] = true;
@@ -2353,7 +2365,8 @@ function renderHeader(){
   $('#clubNameTxt').textContent = S.clubName;
   $('#headerSub').textContent =
     `${divisionName(myDivision(),myGroupNo())} · فصل ${fa(S.season)} · رتبه ${fa(userRank())}`;
-  $('#coinPill').innerHTML = I.coin + fa(S.coins);
+  $('#coinPill').innerHTML = I.coin + fa(S.coins) +
+    ((typeof shopVisible==='function' && shopVisible()) ? '<span class="coinPlus" aria-hidden="true">+</span>' : '');
   $('#gemPill').innerHTML = I.gem + fa(S.gems);
   $('#editNameBtn').innerHTML = I.pen;
   const cb0 = $('#chatBtn'); if(cb0 && !cb0.innerHTML) cb0.innerHTML = I.chat;
@@ -2437,13 +2450,16 @@ function renderHome(){
   tu.disabled = tr.level>=5 || S.coins < upgradeCost('training');
   const claimable = missionsClaimable();
   const trainRem = (isOnline() && V090.training) ? Number(V090.training.remaining) : null;
-  /* 2x2: training / missions / leaderboard / chest.
-     Chat stays on the header button; shop opens from the coin pill. */
+  /* 2x2: training / missions / leaderboard / chest + slim shop banner
+     (only when the shop is visible). Chat stays on the header button. */
   $('#homeTiles').innerHTML =
     `<button class="homeTile" data-goto-view="training">${I.dumbbell}<span>تمرین روزانه</span><span class="htSub${trainRem>0?' hot':''}">${trainRem!=null?fa(trainRem)+' جلسه مانده':'قوی‌تر شو'}</span></button>` +
     `<button class="homeTile" data-goto-view="missions">${claimable?`<span class="htDot">${fa(claimable)}</span>`:''}${I.target}<span>مأموریت‌ها</span><span class="htSub${claimable?' hot':''}">${claimable?fa(claimable)+' جایزه قابل دریافت':'جایزه بگیر'}</span></button>` +
     `<button class="homeTile" data-goto-view="leaderboard">${I.crown}<span>رتبه‌بندی مدیران</span><span class="htSub">${LB.data&&LB.data.me?'رتبه تو '+fa(LB.data.me.rank):'امتیاز مدیران'}</span></button>` +
-    `<div class="tile chestTile" id="chestCard"></div>`;
+    `<div class="tile chestTile" id="chestCard"></div>` +
+    ((typeof shopVisible==='function' && shopVisible())
+      ? `<button class="shopBanner" data-goto-view="shop" aria-label="فروشگاه سکه">${I.coin}<span class="sbTxt">فروشگاه سکه<span class="sbSub">خرید سکه</span></span><span class="coinPlus" aria-hidden="true">+</span></button>`
+      : '');
   renderChest();
   document.querySelectorAll('#homeTiles [data-goto-view]').forEach(b=>
     b.addEventListener('click',()=>showView(b.dataset.gotoView)));
@@ -4499,8 +4515,8 @@ function openPrivacy(){ openLegal('privacy'); }
 function openTerms(){ openLegal('terms'); }
 
 /* ---------- settings / rename ---------- */
-const APP_VERSION = '0.14.1';
-const APP_VERSION_FA = '۰٫۱۴٫۱';
+const APP_VERSION = '0.14.2';
+const APP_VERSION_FA = '۰٫۱۴٫۲';
 function openSettings(){
   if(!(typeof ONLINE!=='undefined' && ONLINE.on)){ showAuth('login'); return; }
   if(true){
