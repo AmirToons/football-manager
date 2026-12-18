@@ -214,6 +214,44 @@ td.tm .profileLink{max-width:100%}
 .buyBtn{flex:none;background:linear-gradient(180deg,#ffd94d,var(--gold2));color:#2a1c00;font-weight:900;border-radius:13px;padding:11px 16px;min-height:48px;font-size:13.5px}
 .buyBtn.soonBtn{background:rgba(255,255,255,.10);color:var(--muted);border:1px dashed rgba(255,255,255,.35)}
 #coinPill{cursor:pointer}
+
+/* ===== v0.11.1: home layout fix (no stretch / no vertical text) ===== */
+#view-home .hero{padding:8px 10px 9px}
+#view-home .heroTeams{margin:3px 0 0}
+#view-home .heroTeam .crestArt{width:38px;height:42px}
+#view-home .heroTeam .nm{font-size:12.5px;line-height:1.45}
+#view-home .heroVs{width:30px;height:30px;font-size:11px}
+#view-home .heroStyle{margin:0 0 4px;font-size:11px;line-height:1.55}
+#view-home .winCard{margin-top:5px;padding:6px 8px}
+#view-home .winFactors{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
+#view-home .wf{font-size:10px;padding:3px 5px;line-height:1.5;min-width:0;overflow-wrap:break-word}
+#view-home .winGuideBtn{min-height:30px;margin-top:4px;padding:4px;font-size:11.5px}
+.heroFoot{display:flex;gap:6px;margin-top:6px;align-items:stretch}
+.heroFoot .countdownBox{flex:1 1 auto;min-width:0;margin-top:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 6px;font-size:11.5px}
+.heroFoot .schedLink{flex:0 0 auto;width:auto;margin-top:0;min-height:34px;padding:5px 10px;font-size:11.5px;white-space:nowrap}
+#view-home .statStrip{margin-top:7px}
+#view-home .homeTiles{margin-top:7px}
+#view-home .homeTile{min-height:66px;padding:7px 6px}
+#view-home .homeTiles .chestTile{min-height:66px}
+.facCard{margin-top:8px;padding:9px 10px 10px;align-self:start}
+.facCard>h3{font-size:13px;margin-bottom:7px}
+.facTiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.facMini{min-width:0;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:15px;padding:8px 9px 9px}
+.facMini .art{height:34px;overflow:hidden;border-radius:9px;margin-bottom:5px}
+.facMini .art svg{width:100%;height:100%;display:block}
+.facMini h3{font-size:12.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.6}
+.facMini .infoTxt{font-size:10.5px;color:var(--muted);font-weight:750;line-height:1.65;overflow-wrap:break-word;word-break:normal;white-space:normal;margin-top:2px}
+.facMini .lvl{margin:3px 0 0}
+.facMini .lvl i{width:13px;height:5px}
+.facMini .upbtn{width:100%;margin-top:7px;padding:7px 6px;min-height:36px;font-size:11.5px;border-radius:11px;white-space:normal;line-height:1.5}
+.lastRow{margin-top:8px;padding:8px 11px;align-self:start}
+.lastRow .lastHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lastRow h3{font-size:13px}
+.lastRow .lastScore{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:3px;direction:ltr}
+.lastRow .score{font-size:22px;font-weight:900;direction:ltr;unicode-bidi:isolate}
+.lastRow .teams{text-align:center;font-size:11.5px;color:var(--muted);font-weight:800;line-height:1.6;overflow-wrap:break-word}
+.lastRow .crestArt{width:34px;height:38px}
+@media(max-width:340px){.facTiles{gap:6px}.facMini{padding:7px}.heroFoot .schedLink{padding:5px 7px}}
 </style>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -795,8 +833,8 @@ svg.ic{vertical-align:-4px}
       <div id="oppStyleTxt" class="heroStyle"></div>
       <div id="homeProblems"></div>
       <div id="winCard"></div>
-      <div class="countdownBox" id="countdownBox" style="display:none"></div>
-      <button class="schedLink" id="myScheduleBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>برنامه بازی‌های من</button>
+      <div class="heroFoot"><div class="countdownBox" id="countdownBox" style="display:none"></div>
+      <button class="schedLink" id="myScheduleBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>برنامه بازی‌های من</button></div>
     </div>
 
     <div class="statStrip">
@@ -808,30 +846,26 @@ svg.ic{vertical-align:-4px}
     <div class="homeTiles" id="homeTiles"></div>
 
     <div id="facGuide"></div>
-    <div class="facLast">
-      <div class="tile facTile">
-        <h3>امکانات باشگاه</h3>
-        <div class="facRow">
+    <div class="tile facCard">
+      <h3>امکانات باشگاه</h3>
+      <div class="facTiles">
+        <div class="facMini">
           <div class="art" id="stadiumArt"></div>
-          <div class="facTxt">
-            <h3>ورزشگاه <span class="badge" id="stadiumLevelBadge"></span></h3>
-            <div class="lvl" id="stadiumLvl"></div>
-            <div class="infoTxt" id="stadiumInfo"></div>
-          </div>
+          <h3>ورزشگاه <span class="badge" id="stadiumLevelBadge"></span></h3>
+          <div class="lvl" id="stadiumLvl"></div>
+          <div class="infoTxt" id="stadiumInfo"></div>
           <button class="upbtn" id="stadiumUp"></button>
         </div>
-        <div class="facRow">
+        <div class="facMini">
           <div class="art" id="trainingArt"></div>
-          <div class="facTxt">
-            <h3>زمین تمرین <span class="badge" id="trainingLevelBadge"></span></h3>
-            <div class="lvl" id="trainingLvl"></div>
-            <div class="infoTxt" id="trainingInfo"></div>
-          </div>
+          <h3>زمین تمرین <span class="badge" id="trainingLevelBadge"></span></h3>
+          <div class="lvl" id="trainingLvl"></div>
+          <div class="infoTxt" id="trainingInfo"></div>
           <button class="upbtn" id="trainingUp"></button>
         </div>
       </div>
-      <div class="tile lastTile" id="lastResultWrap"></div>
     </div>
+    <div class="tile lastRow" id="lastResultWrap"></div>
 
     <div class="financeWrap" id="financeCard"></div>
   </section>
@@ -2379,7 +2413,7 @@ function renderHome(){
   cdB.innerHTML = I.clock + ' ' + esc(countdownText());
   const lr = S.lastResult;
   $('#lastResultWrap').innerHTML = lr ? `
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3>بازی قبلی</h3>${resultBadge(lr.result)}</div>
+    <div class="lastHead"><h3>بازی قبلی</h3>${resultBadge(lr.result)}</div>
     <div class="lastScore">${crestHTML(lr.home,lr.home===S.clubName,'',lr.homeLogo)}<span class="score" dir="ltr">${fa(lr.hg)} - ${fa(lr.ag)}</span>${crestHTML(lr.away,lr.away===S.clubName,'',lr.awayLogo)}</div>
     <div class="teams">${esc(lr.home)} · ${esc(lr.away)}</div>`
     : `<h3>بازی قبلی</h3><div style="text-align:center;color:var(--gold)"><span style="display:inline-block;width:40px;height:40px">${I.ball}</span></div>
@@ -4366,8 +4400,8 @@ function openPrivacy(){
 }
 
 /* ---------- settings / rename ---------- */
-const APP_VERSION = '0.11.0';
-const APP_VERSION_FA = '۰٫۱۱٫۰';
+const APP_VERSION = '0.11.1';
+const APP_VERSION_FA = '۰٫۱۱٫۱';
 function openSettings(){
   if(!(typeof ONLINE!=='undefined' && ONLINE.on)){ showAuth('login'); return; }
   if(true){
