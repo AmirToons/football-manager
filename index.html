@@ -70,6 +70,12 @@ td.tm .dmBtn{padding:1px 6px;min-height:24px;margin-inline-start:4px;vertical-al
 #authErr{display:none;background:rgba(255,93,93,.15);border:1px solid rgba(255,93,93,.5);color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.8;margin-top:12px}
 .authCard .goldbtn{width:100%;margin-top:16px;min-height:52px}
 .authLink{display:block;width:100%;background:none;border:none;color:var(--gold);font:inherit;font-weight:800;font-size:13.5px;padding:12px 0 2px;cursor:pointer}
+.authLegal{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);text-align:center;color:var(--muted);font-size:12.5px;line-height:2}
+.legalLink{background:none;border:none;color:var(--gold);font:inherit;font-weight:800;font-size:12.5px;padding:2px 1px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.overlay.legal{z-index:120}
+.legalText{line-height:2;font-size:13.5px}
+.legalText h4{margin:16px 0 4px;font-size:14.5px;font-weight:900;color:var(--gold)}
+.legalText p{margin:0;color:var(--text)}
 .authOff{display:block;width:100%;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;padding:8px 0 0;cursor:pointer}
 /* ===== v0.7 ===== */
 .authCard{max-height:92dvh;overflow-y:auto}
@@ -1043,6 +1049,7 @@ svg.ic{vertical-align:-4px}
   <button class="goldbtn" id="authSubmit">ورود</button>
   <button class="authLink" id="authToggle">حساب نداری؟ ثبت‌نام کن</button>
   <button class="authLink" id="authForgot">رمز را فراموش کردم</button>
+  <div class="authLegal" id="authLegal">با ادامه، <button type="button" class="legalLink" id="authTerms">شرایط استفاده</button> را می‌پذیرید و <button type="button" class="legalLink" id="authPrivacy">سیاست حریم خصوصی</button> را قبول می‌کنید.</div>
 </div></div>
 <nav id="bottomNav"></nav>
 
@@ -1881,7 +1888,7 @@ function wireModalBack(){
 function pushModalNav(fn){ modalNavStack.push(fn); }
 function closeModal(){
   modalNavStack = [];
-  $('#modalOverlay').classList.remove('open');
+  $('#modalOverlay').classList.remove('open','legal');
 }
 $('#modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
 /* ---------- small dismissible guides ---------- */
@@ -4476,21 +4483,27 @@ function maybeShowHints(){
   $('#hintSkip').addEventListener('click', done);
   $('#hintOk').addEventListener('click', done);
 }
-function openPrivacy(){
-  openModal(`<h3>حریم خصوصی</h3>
-    <div class="muted" style="line-height:2">
-      برای بازی فقط نام کاربری، نام باشگاه و مدیر، ترکیب تیم و پیام‌های گپ نگه داشته می‌شود.
-      ایمیل و شماره تلفن لازم نیست و جمع‌آوری نمی‌شود.
-      هر وقت خواستی می‌توانی از تنظیمات حسابت را کامل حذف کنی.
-      سازنده: Amir Toons
-    </div>
-    <div class="btnrow"><button class="goldbtn" id="privOk">بستن</button></div>`);
-  $('#privOk').addEventListener('click', closeModal);
+const LEGAL_TEXTS = {
+  privacy:{title:'سیاست حریم خصوصی', sections:[["۱. داده‌هایی که نگه می‌داریم", "برای اجرای بازی آنلاین این داده‌ها نگه داشته می‌شود: نام کاربری؛ نام باشگاه و نام مدیر و لوگویی که خودت انتخاب می‌کنی؛ وضعیت بازی مثل بازیکن‌ها، ترکیب و تاکتیک، سکه و الماس، نتایج و جدول لیگ؛ پیام‌هایی که در گپ عمومی، گپ لیگ و پیام خصوصی می‌فرستی؛ گزارش‌های ایراد و گزارش کاربران؛ و سوابق خرید درون‌برنامه‌ای (شناسه بسته، مبلغ و اثر انگشت رمزنگاری‌شده شناسه سفارش) برای واریز سکه و جلوگیری از ثبت دوباره. رمز عبور و کد بازیابی فقط به‌صورت رمزنگاری‌شده (هش) نزد ارائه‌دهنده احراز هویت نگه داشته می‌شود و برای ما قابل مشاهده نیست. برای ورود به بازی ایمیل و شماره تلفن لازم نیست و از تو نمی‌خواهیم. مثل بیشتر سرویس‌های آنلاین، ارائه‌دهنده میزبانی ممکن است داده‌های فنی مثل نشانی IP، زمان درخواست، نوع دستگاه و نسخه برنامه را در گزارش‌های خود ثبت کند."], ["۲. چرا از داده‌ها استفاده می‌کنیم", "از این داده‌ها فقط برای اجرای بازی استفاده می‌شود: ساخت حساب و باشگاه، برگزاری لیگ و مسابقه، بازار نقل‌وانتقال، گپ بین مدیران، واریز خریدها، امنیت حساب و جلوگیری از تقلب و سوءاستفاده، پاسخ به پشتیبانی و گزارش‌ها، رفع ایراد و بهتر کردن بازی. داده‌ها برای تبلیغات استفاده نمی‌شود."], ["۳. اشتراک‌گذاری داده‌ها", "داده‌های تو فروخته نمی‌شود. فقط ارائه‌دهنده‌های زیرساختی که بازی با آن‌ها کار می‌کند به داده لازم دسترسی دارند؛ مثل سرویس پایگاه داده و میزبانی بازی و فروشگاه مایکت برای پرداخت خرید درون‌برنامه‌ای. اطلاعات کارت بانکی هرگز به بازی نمی‌رسد و پرداخت فقط از راه مایکت انجام می‌شود. اگر قانون یا دستور مرجع قانونی الزام کند، ممکن است مجبور به ارائه داده شویم."], ["۴. امنیت و مدت نگهداری", "ارتباط بازی با سرویس آنلاین رمزنگاری‌شده (HTTPS) است و دسترسی به داده هر حساب فقط برای صاحب همان حساب ممکن است. داده‌ها تا وقتی حسابت فعال است نگه داشته می‌شود. با حذف حساب، باشگاه، بازیکن‌ها و پیام‌هایت حذف می‌شود؛ ممکن است نسخه‌های پشتیبان و گزارش‌های فنی برای مدت محدودی باقی بمانند و بعد خودکار پاک شوند. هیچ سامانه‌ای امنیت صددرصدی ندارد، پس رمزت را با کسی به اشتراک نگذار و کد بازیابی را جای امن نگه دار."], ["۵. حقوق تو و حذف حساب", "می‌توانی نام باشگاه، نام مدیر و لوگويت را در تنظیمات بازی تغییر دهی. هر وقت خواستی از تنظیمات بازی حسابت را کامل حذف کنی؛ این کار برگشت ندارد و دیگر نمی‌توانی با آن حساب وارد شوی و جای باشگاهت در لیگ با یک تیم بازی پر می‌شود تا لیگ بقیه خراب نشود. برای پرسش درباره داده‌هایت یا درخواست دسترسی و اصلاح آن‌ها با پشتیبانی در تماس باش: shmajazi99@gmail.com"], ["۶. ذخیره‌سازی روی دستگاه و تغییر این سیاست", "بازی برای نگه داشتن ورود تو و بعضی تنظیمات (مثل دیده شدن راهنما) از ذخیره‌سازی محلی دستگاه استفاده می‌کند؛ کوکی تبلیغاتی یا ردیابی نداریم. اگر این سیاست عوض شود، متن تازه در بازی و صفحه حریم خصوصی منتشر می‌شود و ادامه بازی بعد از آن یعنی سیاست تازه را قبول کرده‌ای. ناشر بازی: Amir Toons."]]},
+  terms:{title:'شرایط استفاده', sections:[["۱. پذیرش شرایط و سن استفاده", "«مستر اف سی» بازی مدیریت باشگاه فوتبال آنلاین است که توسط Amir Toons منتشر می‌شود. با ساخت حساب یا ادامه ورود به بازی، این شرایط و سیاست حریم خصوصی را می‌پذیری. استفاده از بازی باید مطابق رده سنی درج‌شده در فروشگاه باشد؛ اگر به سن قانونی نرسیده‌ای، فقط با اجازه و نظارت والدین یا سرپرست قانونی از بازی استفاده کن."], ["۲. حساب کاربری", "هر حساب برای یک نفر است. نام کاربری، رمز عبور و کد بازیابی را نزد خودت نگه دار؛ مسئولیت هر کاری که با حسابت انجام شود با توست. اگر رمزت را فراموش کنی، فقط با کد بازیابی می‌توانی رمز تازه بسازی، پس آن را جای امن نگه دار. ساخت چند حساب برای دور زدن قوانین، گرفتن جایزه تکراری یا دست‌کاری بازار و لیگ ممنوع است و می‌تواند به بستن حساب‌ها منجر شود."], ["۳. رفتار در بازی و گپ", "در گپ عمومی، گپ لیگ و پیام خصوصی محترمانه رفتار کن. ناسزا و کلمات ناشایست، آزار و تهدید، اسپم و تبلیغ، جعل هویت دیگران و انتشار اطلاعات شخصی دیگران ممنوع است. بازی فیلتر کلمات ناشایست دارد و برای هر پیام امکان گزارش و مسدود کردن کاربر هست؛ پیام گزارش‌شده ممکن است برای بررسی دیده شود. تقلب، سوءاستفاده از ایرادهای بازی و هر تلاش برای دست‌کاری نتیجه، بازار یا اقتصاد بازی ممنوع است. بسته به شدت تخلف، ممکن است پیام حذف شود یا حسابت هشدار بگیرد، موقتاً از گپ محروم شود یا برای همیشه بسته شود."], ["۴. سکه و خرید درون‌برنامه‌ای", "سکه و الماس فقط دارایی مجازی داخل بازی‌اند: ارزش پولی واقعی ندارند، قابل تبدیل به پول نقد نیستند و بیرون از بازی قابل انتقال یا فروش نیستند. خرید بسته سکه اختیاری است و همه بخش‌های اصلی بازی رایگان‌اند. خرید فقط از راه پرداخت درون‌برنامه‌ای مایکت انجام می‌شود و قیمت پیش از خرید به تو نشان داده می‌شود؛ بازپرداخت خریدها تابع قوانین مایکت است. اگر خریدی به‌خاطر خطا واریز نشد، با پشتیبانی در تماس باش تا بررسی شود."], ["۵. مالکیت محتوا", "همه بازیکن‌ها، باشگاه‌ها و نام‌های داخل بازی خیالی‌اند و به شخص یا باشگاه واقعی اشاره ندارند. نام، لوگو و محتوای خود بازی متعلق به ناشر است. نام باشگاه، نام مدیر و لوگویی که انتخاب می‌کنی نباید حق دیگران را نقض کند یا گمراه‌کننده باشد؛ در غیر این صورت ممکن است تغییر داده یا حذف شود."], ["۶. توقف، تغییر و مسئولیت", "بازی «همان‌طور که هست» ارائه می‌شود و ممکن است گاهی به‌خاطر نگهداری یا ایراد فنی در دسترس نباشد. ممکن است ویژگی‌ها، قوانین لیگ و اقتصاد بازی برای بهتر شدن یا جلوگیری از سوءاستفاده تغییر کند؛ تغییرهای مهم در بازی یا صفحه فروشگاه اعلام می‌شود. اگر این شرایط را نقض کنی، ممکن است دسترسی‌ات به بازی محدود یا حسابت بسته شود. هر وقت خواستی می‌توانی از تنظیمات حسابت را حذف کنی. برای پشتیبانی: shmajazi99@gmail.com"]]}
+};
+function openLegal(kind){
+  const doc = LEGAL_TEXTS[kind]; if(!doc) return;
+  const body = doc.sections.map(sec=>
+    `<h4>${esc(sec[0])}</h4><p>${esc(sec[1])}</p>`).join('');
+  openModal(`<h3>${doc.title}</h3>
+    <div class="muted small">مستر اف سی · آخرین به‌روزرسانی: نسخه ${APP_VERSION_FA}</div>
+    <div class="legalText">${body}</div>
+    <div class="btnrow"><button class="goldbtn" id="legalOk">بستن</button></div>`);
+  $('#modalOverlay').classList.add('legal');
+  $('#legalOk').addEventListener('click', closeModal);
 }
+function openPrivacy(){ openLegal('privacy'); }
+function openTerms(){ openLegal('terms'); }
 
 /* ---------- settings / rename ---------- */
-const APP_VERSION = '0.13.2';
-const APP_VERSION_FA = '۰٫۱۳٫۲';
+const APP_VERSION = '0.14.0';
+const APP_VERSION_FA = '۰٫۱۴٫۰';
 function openSettings(){
   if(!(typeof ONLINE!=='undefined' && ONLINE.on)){ showAuth('login'); return; }
   if(true){
@@ -4529,16 +4542,18 @@ function openSettings(){
         <div class="rowBtns"><button class="goldbtn" id="bugSend">ارسال گزارش</button></div></div>
       <div class="setRow"><div class="rowBtns">
         <button class="ghostbtn" id="setPrivacy">حریم خصوصی</button>
+        <button class="ghostbtn" id="setTerms">شرایط استفاده</button>
         <button class="ghostbtn" id="mClose">بستن</button></div></div>
       <div class="setRow"><button class="ghostbtn" id="mLogout" style="width:100%;color:#ffb3b3;border-color:rgba(255,93,93,.5)">خروج از حساب</button></div>
       <div class="setRow"><button class="dangerBtn" id="mDelete">حذف حساب</button></div>
       <div class="setRow"><label>پشتیبانی</label>
-        <div class="muted small">پشتیبانی: <span dir="ltr">support@amirtoons.ir</span></div></div>
+        <div class="muted small">پشتیبانی: <span dir="ltr">shmajazi99@gmail.com</span></div></div>
       <div class="muted small" style="text-align:center;margin-top:14px">مستر اف سی · نسخه ${APP_VERSION_FA}</div>`);
     const designer = makeLogoDesigner($('#setLogo'), S.logo, S.clubName);
     renderGuide('settingsGuide','settings');
     $('#mClose').addEventListener('click', closeModal);
     $('#setPrivacy').addEventListener('click', openPrivacy);
+    $('#setTerms').addEventListener('click', openTerms);
     $('#mLogout').addEventListener('click', logoutOnline);
     $('#bugSend').addEventListener('click', async()=>{
       const cat = $('#bugCat').value;
@@ -5457,6 +5472,8 @@ function wireAuth(){
   $('#authSubmit').addEventListener('click', authSubmit);
   $('#authToggle').addEventListener('click',()=>{
     authError(''); showAuth(authMode==='login'?'register':'login'); });
+  $('#authTerms').addEventListener('click', openTerms);
+  $('#authPrivacy').addEventListener('click', openPrivacy);
   $('#authForgot').addEventListener('click',()=>{
     authError(''); showAuth('reset'); });
   ['authUser','authPass','authClub','authManager','resetUser','resetCode','resetPass'].forEach(id=>{
