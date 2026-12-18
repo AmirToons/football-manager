@@ -1993,6 +1993,23 @@ const fetchTraining = ()=>v090Fetch('training','training_state',
 const fetchMissions = ()=>v090Fetch('missions','missions_state', r=>Array.isArray(r));
 const fetchShop = ()=>v090Fetch('shop','shop_state',
   r=>!!r && typeof r==='object' && Array.isArray(r.packs));
+/* وضعیت فروشگاه ممکن است بعد از ورود فعال شود (purchases_enabled)؛
+   کش ۴ دقیقه‌ای نباید + و بنر را پنهان نگه دارد. هر بار ورود به خانه
+   (با فاصله‌ی حداقل ۱۰ ثانیه) و هر کلیک روی موجودی، تازه گرفته می‌شود
+   و renderV090 هدر و خانه را دوباره می‌کشد. */
+let lastShopFetchAt = 0;
+function fetchShopFresh(force){
+  if(!isOnline() || V090.loading.shop) return Promise.resolve();
+  if(!force && Date.now()-lastShopFetchAt < 10000) return Promise.resolve();
+  lastShopFetchAt = Date.now();
+  return fetchShop();
+}
+async function openShop(){
+  if(shopVisible()){ showView('shop'); return; }
+  await fetchShopFresh(true);
+  if(shopVisible()) showView('shop');
+  else toast('خرید سکه در حال حاضر فعال نیست');
+}
 function v090Stale(kind, ms){
   return !V090[kind] || V090.unavailable[kind] ||
          Date.now()-(V090.fetchedAt[kind]||0) > (ms||240000);
@@ -2343,7 +2360,8 @@ function renderNav(){
   }
 }
 function showView(id){
-  if(id==='shop' && !shopVisible()) id = 'home';
+  if(id==='shop' && !shopVisible()){ openShop(); return; }
+  if(id==='home' && typeof shopVisible==='function' && !shopVisible()) fetchShopFresh(false);
   if(currentView==='lineup' && id!=='lineup' && !allowLeaveLineup && lineupDirty()){
     confirmLeaveLineup(id); return;
   }
@@ -4515,8 +4533,8 @@ function openPrivacy(){ openLegal('privacy'); }
 function openTerms(){ openLegal('terms'); }
 
 /* ---------- settings / rename ---------- */
-const APP_VERSION = '0.14.2';
-const APP_VERSION_FA = '۰٫۱۴٫۲';
+const APP_VERSION = '0.14.3';
+const APP_VERSION_FA = '۰٫۱۴٫۳';
 function openSettings(){
   if(!(typeof ONLINE!=='undefined' && ONLINE.on)){ showAuth('login'); return; }
   if(true){
@@ -5505,7 +5523,7 @@ $('#myScheduleBtn').addEventListener('click',()=>{
   leagueTab = 'fixtures'; fixturesFilter = 'mine'; showView('league');
 });
 $('#recoveryBtn').addEventListener('click', doRecovery);
-$('#coinPill').addEventListener('click', ()=>showView('shop'));
+$('#coinPill').addEventListener('click', ()=>openShop());
 document.querySelectorAll('[data-back-home]').forEach(b=>
   b.addEventListener('click', ()=>showView('home')));
 $('#editNameBtn').addEventListener('click', openSettings);
