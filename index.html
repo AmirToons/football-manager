@@ -2238,12 +2238,26 @@ function requestSkuPrices(){
       window.AndroidBridge.getSkuDetails(JSON.stringify(shopPacks().map(p=>p.sku)));
   }catch(e){}
 }
-function recoverPurchases(){
+/* بازیابی خریدهای مصرف‌نشده از مایکت. manual=true یعنی کاربر خودش دکمه‌ی
+   «بازیابی خرید» را زده و باید بازخورد ببیند؛ بازیابی خودکار بی‌صداست.
+   پرچم دستی با مهلت نگه داشته می‌شود تا اگر پاسخ پل نیامد، بازیابی
+   خودکار بعدی اشتباهی پیام «پیدا نشد» نشان ندهد. */
+let manualRecoveryAt = 0;
+function recoverPurchases(manual){
+  const bridge = (typeof window!=='undefined' && window.AndroidBridge &&
+    typeof window.AndroidBridge.queryPurchases==='function')
+    ? window.AndroidBridge : null;
+  if(manual){
+    if(!isOnline()){ toast('برای بازیابی خرید اول وارد حسابت شو'); return; }
+    if(!bridge){ toast('بازیابی خرید فقط از داخل برنامه‌ی اندروید ممکن است'); return; }
+    manualRecoveryAt = Date.now();
+    toast('در حال بررسی خریدهای ثبت‌نشده…');
+  }
   try{
-    if(isOnline() && window.AndroidBridge &&
-       typeof window.AndroidBridge.queryPurchases==='function')
-      window.AndroidBridge.queryPurchases();
-  }catch(e){}
+    if(isOnline() && bridge) bridge.queryPurchases();
+  }catch(e){
+    if(manual){ manualRecoveryAt = 0; toast('بازیابی خرید ناموفق بود؛ دوباره تلاش کن'); }
+  }
 }
 function shopBuyState(){
   if(!isOnline()) return {can:false, why:'برای خرید سکه اول وارد حسابت شو تا سکه‌ها به باشگاهت اضافه شود'};
@@ -2267,15 +2281,38 @@ function renderShop(){
       </div>
       <button class="buyBtn ${st.can?'':'soonBtn'}" data-buy-pack="${esc(p.sku)}">${st.can?'خرید':'غیرفعال'}</button>
     </div>`).join('')}
-    ${st.can?'':'<div class="v09note" style="text-align:center">'+esc(st.why)+'</div>'}`;
+    ${st.can?'':'<div class="v09note" style="text-align:center">'+esc(st.why)+'</div>'}
+    <button class="ghostbtn" id="recoverPurchasesBtn" style="width:100%;margin-top:14px">بازیابی خرید</button>
+    <div class="v09note" style="text-align:center">اگر خریدی انجام داده‌ای ولی سکه‌ها اضافه نشده، این دکمه خرید ثبت‌نشده را پیدا و ثبت می‌کند.</div>`;
   el.querySelectorAll('[data-buy-pack]').forEach(b=>b.addEventListener('click',()=>buyPack(b.dataset.buyPack)));
+  const rb = el.querySelector('#recoverPurchasesBtn');
+  if(rb) rb.addEventListener('click',()=>recoverPurchases(true));
 }
-function buyPack(sku){
-  const st = shopBuyState();
-  if(!st.can){ toast(st.why); return; }
+function startBuy(sku){
   try{
     window.AndroidBridge.buy(sku);
   }catch(e){ toast('شروع خرید ناموفق بود؛ دوباره تلاش کن'); }
+}
+/* قبل از خرید تازه، خرید مصرف‌نشده‌ی قبلی بررسی می‌شود: اگر هست، اول
+   همان ثبت می‌شود و خرید تازه شروع نمی‌شود تا کاربر دوباره پول ندهد.
+   اگر پاسخ بازیابی نیامد (پل/مایکت آماده نیست)، بعد از مهلت خرید شروع
+   می‌شود و مسیر خطای already_owned هم بازیابی را دوباره صدا می‌زند. */
+let pendingBuyAfterRecovery = null;
+function buyPack(sku){
+  const st = shopBuyState();
+  if(!st.can){ toast(st.why); return; }
+  if(pendingBuyAfterRecovery) return;
+  if(window.AndroidBridge &&
+     typeof window.AndroidBridge.queryPurchases==='function'){
+    pendingBuyAfterRecovery = {sku, timer:setTimeout(()=>{
+      if(pendingBuyAfterRecovery && pendingBuyAfterRecovery.sku===sku){
+        pendingBuyAfterRecovery = null; startBuy(sku);
+      }
+    }, 3000)};
+    recoverPurchases();
+    return;
+  }
+  startBuy(sku);
 }
 /* native shell callbacks */
 window.onMyketBillingReady = function(){ requestSkuPrices(); recoverPurchases(); renderShop(); };
@@ -2289,7 +2326,26 @@ window.onMyketSkuDetails = function(json){
   renderShop();
 };
 window.onMyketConsumed = function(){ /* مصرف بعد از تأیید بازی آنلاین انجام شد؛ پیام اضافه لازم نیست */ };
-window.onMyketPurchasesRecovered = function(){};
+window.onMyketPurchasesRecovered = function(count){
+  const n = Number(count)||0;
+  if(pendingBuyAfterRecovery){
+    const pending = pendingBuyAfterRecovery;
+    pendingBuyAfterRecovery = null;
+    clearTimeout(pending.timer);
+    if(n>0){
+      toast('خرید قبلی‌ات پیدا شد؛ اول سکه‌های همان ثبت می‌شود');
+      return;
+    }
+    startBuy(pending.sku);
+    return;
+  }
+  if(manualRecoveryAt && Date.now()-manualRecoveryAt < 60000){
+    manualRecoveryAt = 0;
+    if(n===0) toast('خرید ثبت‌نشده‌ای پیدا نشد');
+    else toast('خرید ثبت‌نشده پیدا شد؛ در حال ثبت سکه‌ها…');
+  }
+  /* بازیابی خودکار بدون خرید: بی‌صدا */
+};
 /* ترتیب درست: خرید ⇒ اعتبارسنجی محلی ⇒ ارسال originalJson و امضا به بازی آنلاین
    (تابع verify-purchase امضای RSA را بررسی و سکه را واریز می‌کند) ⇒ فقط بعد
    از تأیید بازی آنلاین مصرف (consume) و نمایش نتیجه. اگر بازی آنلاین رد کند یا شبکه قطع
@@ -2297,7 +2353,14 @@ window.onMyketPurchasesRecovered = function(){};
 window.onMyketPurchase = async function(json){
   let r = null;
   try{ r = typeof json==='string' ? JSON.parse(json) : json; }catch(e){}
-  if(!r || r.error || !r.sku || !r.token || !r.originalJson){
+  if(!r || r.error || !r.originalJson){
+    if(r && r.error==='already_owned'){
+      /* خرید قبلی مصرف‌نشده وجود دارد: به‌جای خطا/خرید تازه، همان بازیابی
+         و ثبت می‌شود. */
+      toast('خرید قبلی‌ات پیدا شد؛ در حال ثبت سکه‌ها…');
+      recoverPurchases();
+      return;
+    }
     if(r && r.message) toast(r.message);
     else if(!(r && r.recovered))
       toast('خرید انجام نشد؛ اگر پول از حسابت کم شده، با پشتیبانی تماس بگیر');
@@ -2305,10 +2368,16 @@ window.onMyketPurchase = async function(json){
   }
   let purchase = null;
   try{ purchase = JSON.parse(r.originalJson); }catch(e){}
-  if(!purchase || purchase.productId!==r.sku ||
-     purchase.purchaseToken!==r.token ||
-     purchase.packageName!=='com.amirtoons.footballmanager' ||
-     (!r.recovered && !purchase.developerPayload)){
+  /* مرجع اعتبار امضای سرور + پکیج + محصول + توکن است. developerPayload
+     هرگز شرط نیست (مایکت ممکن است خالی/متفاوت برگرداند یا خرید قبلی
+     payload قدیمی داشته باشد) و ناهم‌خوانی SKU پل با رسید امضاشده هم
+     خرید پرداخت‌شده را قفل نمی‌کند؛ رسید ملاک است. */
+  const pSku = purchase && (purchase.productId ||
+    (Array.isArray(purchase.productIds) && purchase.productIds[0]) || purchase.sku);
+  const pToken = purchase && (purchase.purchaseToken || purchase.token);
+  const pPackage = purchase && (purchase.packageName || purchase.package);
+  if(!purchase || !pSku || !pToken ||
+     (pPackage && pPackage!=='com.amirtoons.footballmanager')){
     toast('رسید خرید معتبر نیست؛ اگر پول کم شده با پشتیبانی تماس بگیر');
     return;
   }
@@ -2316,23 +2385,41 @@ window.onMyketPurchase = async function(json){
     toast('برای ثبت خرید وارد حسابت شو؛ خریدت گم نمی‌شود و بعد از ورود ثبت می‌شود');
     return;
   }
-  try{
-    const g = await sbFetch('/functions/v1/verify-purchase',
-      {method:'POST', body:{originalJson:r.originalJson, signature:r.signature||''}});
-    if(g && g.coins!=null) S.coins = Number(g.coins);
-    if(g && g.duplicate) toast('این خرید قبلاً ثبت شده بود');
-    else toast(fa((g&&g.coins_granted)||0)+' سکه به باشگاهت اضافه شد');
-    renderHeader();
-    /* بازی آنلاین واریز را تأیید کرد؛ حالا خرید مصرف می‌شود تا خرید دوباره ممکن شود */
+  /* تلاش دوباره فقط برای خطای شبکه/۵۰۰ (مثل قطع لحظه‌ای یا preflight
+     ناموفق)؛ خطای ۴۰۰/۴۰۱ کسب‌وکاری با تلاش دوباره درست نمی‌شود.
+     مصرف فقط بعد از تأیید واریز؛ در هیچ خطایی مصرف نمی‌کنیم. */
+  const retryDelays = [1000, 3000];
+  let lastErr = null;
+  for(let attempt=0; attempt<3; attempt++){
     try{
-      if(window.AndroidBridge && typeof window.AndroidBridge.consumePurchase==='function')
-        window.AndroidBridge.consumePurchase(r.token);
-    }catch(e){}
-    loadOnline(true);
-  }catch(e){
-    /* مصرف نمی‌کنیم: خرید می‌ماند و در شروع بعدی دوباره به بازی آنلاین فرستاده می‌شود */
-    toast(errFa(e));
+      const g = await sbFetch('/functions/v1/verify-purchase',
+        {method:'POST', body:{originalJson:r.originalJson, signature:r.signature||''}});
+      if(g && g.coins!=null) S.coins = Number(g.coins);
+      if(g && g.duplicate) toast('این خرید قبلاً ثبت شده بود');
+      else toast(fa((g&&g.coins_granted)||0)+' سکه به باشگاهت اضافه شد');
+      renderHeader();
+      /* بازی آنلاین واریز را تأیید کرد؛ حالا خرید مصرف می‌شود تا خرید دوباره ممکن شود */
+      try{
+        if(window.AndroidBridge && typeof window.AndroidBridge.consumePurchase==='function')
+          window.AndroidBridge.consumePurchase(pToken);
+      }catch(e){}
+      loadOnline(true);
+      return;
+    }catch(e){
+      lastErr = e;
+      const status = e && Number(e.status);
+      const retryable = !status || status>=500;
+      if(!retryable || attempt>=2) break;
+      await new Promise(res=>setTimeout(res, retryDelays[attempt]));
+    }
   }
+  /* مصرف نمی‌کنیم: خرید می‌ماند و با دکمه‌ی بازیابی/شروع بعدی دوباره
+     به بازی آنلاین فرستاده می‌شود. پیام باید همین را بگوید، نه فقط
+     «اینترنت قطع است». */
+  const lastStatus = lastErr && Number(lastErr.status);
+  if(!lastStatus || lastStatus>=500)
+    toast('خریدت ثبت شده ولی سکه‌ها هنوز ثبت نشده؛ از دکمه بازیابی خرید در فروشگاه دوباره تلاش کن');
+  else toast(errFa(lastErr));
 };
 /* به‌روزرسانی وب بی‌صدا در اجرای بعدی اعمال می‌شود (قانون آخرین نسخه‌ی مایکت) */
 window.onWebUpdateAvailable = function(){};
@@ -4533,8 +4620,8 @@ function openPrivacy(){ openLegal('privacy'); }
 function openTerms(){ openLegal('terms'); }
 
 /* ---------- settings / rename ---------- */
-const APP_VERSION = '0.14.3';
-const APP_VERSION_FA = '۰٫۱۴٫۳';
+const APP_VERSION = '0.14.4';
+const APP_VERSION_FA = '۰٫۱۴٫۴';
 function openSettings(){
   if(!(typeof ONLINE!=='undefined' && ONLINE.on)){ showAuth('login'); return; }
   if(true){
@@ -4802,20 +4889,48 @@ async function sbFetch(path, opts){
   }
   const t = await r.text();
   let j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){ j = t; }
-  if(!r.ok) throw (j && typeof j==='object') ? j : new Error('HTTP '+r.status);
+  if(!r.ok){
+    if(j && typeof j==='object'){ if(j.status==null) j.status = r.status; throw j; }
+    const err = new Error('HTTP '+r.status); err.status = r.status; throw err;
+  }
   return j;
 }
-async function refreshSession(){
-  try{
-    const r = await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token', {
-      method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
-      body: JSON.stringify({refresh_token:ONLINE.session.refresh_token})});
-    if(!r.ok) return false;
-    ONLINE.session = await r.json();
-    lsSet('fm-online-session', JSON.stringify(ONLINE.session));
-    if(typeof rtSendToken==='function') rtSendToken();
-    return true;
-  }catch(e){ return false; }
+/* تازه‌سازی نشست: تک‌پروازی (چند درخواست ۴۰۱ هم‌زمان نباید هرکدام با
+   همان refresh_token صدا بزنند؛ توکن می‌چرخد و استفاده‌ی دوم می‌تواند
+   نشست را باطل کند) و محافظه‌کار: خطای شبکه/۵۰۰/۴۲۹ نشست را پاک
+   نمی‌کند؛ فقط invalid_grant قطعی (توکن نامعتبر/مصرف‌شده) نشست ذخیره‌شده
+   را پاک می‌کند تا ورود دوباره تمیز انجام شود. */
+let refreshInFlight = null;
+function refreshSession(){
+  if(refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async ()=>{
+    const attemptedToken = ONLINE.session && ONLINE.session.refresh_token;
+    if(!attemptedToken) return false;
+    try{
+      const r = await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token', {
+        method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+        body: JSON.stringify({refresh_token:attemptedToken})});
+      if(!r.ok){
+        const body = await r.text().catch(()=>'');
+        const definitive = /invalid_grant|Refresh Token Not Found|Refresh Token Already Used|refresh_token_not_found|refresh_token_already_used/i.test(body);
+        if(definitive && ONLINE.session &&
+           ONLINE.session.refresh_token===attemptedToken){
+          ONLINE.session = null;
+          lsSet('fm-online-session', null);
+        }
+        return false;
+      }
+      const fresh = await r.json();
+      /* اگر پاسخ user نداشت، کاربر نشست قبلی حفظ می‌شود */
+      ONLINE.session = Object.assign({}, ONLINE.session, fresh);
+      if(!ONLINE.session.user && fresh.user) ONLINE.session.user = fresh.user;
+      lsSet('fm-online-session', JSON.stringify(ONLINE.session));
+      if(typeof rtSendToken==='function') rtSendToken();
+      return true;
+    }catch(e){ return false; /* گذرا: نشست دست نمی‌خورد */ }
+  })();
+  refreshInFlight.finally(()=>{ refreshInFlight = null; });
+  return refreshInFlight;
 }
 const rpc = (fn,args)=>sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:args||{}});
 const rpcNoAuth = (fn,args)=>sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:args||{},noAuth:true});
@@ -5447,6 +5562,7 @@ async function authSubmit(){
       }
       ONLINE.session = sess;
       lsSet('fm-online-session', JSON.stringify(sess));
+      V090.recovered = false; /* ورود تازه: بازیابی خرید دوباره اجرا شود */
       const logo = authLogoDesigner ? authLogoDesigner.get() : logoFromName(clubName);
       await rpc('create_club',{p_name:clubName,p_manager:manager,p_logo:logo});
       await finishClubCreation(username);
@@ -5455,6 +5571,7 @@ async function authSubmit(){
     ONLINE.session = await sbFetch('/auth/v1/token?grant_type=password',
       {method:'POST',body:{email,password}});
     lsSet('fm-online-session', JSON.stringify(ONLINE.session));
+    V090.recovered = false; /* ورود دوباره (حتی بدون خروج قبلی): بازیابی خرید */
     const loaded = await loadOnline(true);
     if(!loaded && !ONLINE.on && authMode!=='create')
       throw new Error('ورود انجام شد ولی بارگذاری باشگاه ناموفق بود: '+(ONLINE.lastLoadError||'خطای نامشخص')+'؛ دوباره تلاش کن');
