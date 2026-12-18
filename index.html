@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مدیر فوتبال</title>
+<title>مستر اف سی</title>
 <style>
 /* Vazirmatn variable font (OFL) embedded for offline/widget use */
 @font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;
@@ -357,9 +357,6 @@ h2.sec svg{color:var(--gold)}
 .pcard{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:rgba(0,0,0,.28);
   box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .pcard .top{padding:12px 12px 10px;position:relative;color:#fff}
-.pcard .pos{position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.45);
-  font-weight:900;font-size:12px;border-radius:8px;padding:2px 8px;direction:ltr}
-.pcard .bigrt{position:absolute;top:8px;inset-inline-end:12px;font-size:26px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.4)}
 .pcard .avatar{width:56px;height:56px;font-size:20px;margin:16px auto 6px}
 .pcard .nm{text-align:center;font-weight:900;font-size:14.5px;text-shadow:0 1px 4px rgba(0,0,0,.45);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -648,6 +645,120 @@ svg.ic{vertical-align:-4px}
 .composer{bottom:calc(84px + env(safe-area-inset-bottom))}
 .zoneArrow svg{width:12px;height:12px;vertical-align:-1px}
 .zoneArrow.down svg{transform:rotate(180deg)}
+
+/* ===== v0.11: market card no-overlap, growth, compact home ===== */
+/* market card: normal flow only, nothing absolute over face/name */
+.mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.pcard{min-width:0;display:flex;flex-direction:column}
+.pcard .top{padding:10px 8px 9px;text-align:center}
+.pcard .avatar{width:62px;height:62px;margin:0 auto 4px}
+.pcard .nm{font-size:14px;line-height:1.5;max-width:100%}
+.pcRow{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;min-width:0}
+.posChip{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);
+  font-weight:900;font-size:11px;border-radius:999px;padding:2px 9px;line-height:1.7;white-space:nowrap}
+.posChip bdi{direction:ltr;unicode-bidi:isolate}
+.rtBadge{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.5);border:1.5px solid var(--gold);
+  color:#ffe9a8;font-weight:900;font-size:15px;border-radius:999px;padding:1px 11px;line-height:1.6;white-space:nowrap}
+.rtBadge small{font-size:10px;font-weight:800;color:#fff;opacity:.85}
+.starTag{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(180deg,#ffd94d,var(--gold2));
+  color:#2a1c00;font-weight:900;font-size:11px;border-radius:999px;padding:2px 10px;line-height:1.7}
+.starTag .ic{width:13px;height:13px}
+.pcStars{display:flex;justify-content:center;gap:2px;margin-top:5px;color:rgba(255,255,255,.35)}
+.pcStars .ic{width:14px;height:14px}
+.pcStars .on{color:#ffd94d}
+.pcard.starCard{border:1.5px solid rgba(255,194,28,.9);
+  box-shadow:0 0 0 2px rgba(255,194,28,.35),0 10px 24px rgba(255,170,0,.25)}
+.pcard.starCard .avatar{border-color:#ffd94d;box-shadow:0 0 0 3px rgba(255,217,77,.45),0 8px 16px rgba(0,0,0,.35)}
+.pcard .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:8px 10px 0;font-size:11.5px}
+.pcard .meta span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.pcard .seller{min-width:0;padding:3px 10px 0;font-size:11px}
+.pcard .seller .profileLink{min-width:0}
+.pcard .price{font-size:16px;padding:6px 6px 0;white-space:nowrap}
+.pcard .act{margin-top:auto;padding:7px 9px 10px}
+.searchrow{flex-wrap:wrap}
+.searchrow input{flex:1 1 130px}
+.searchrow select{flex:1 1 105px;min-width:0}
+/* sell list / golden boot / bench: no collisions at 320px */
+.sellrow{flex-wrap:wrap;gap:8px}
+.sellrow .inf{flex:1 1 120px}
+.sellrow .inf .mt{line-height:1.7;overflow-wrap:anywhere}
+.sellActs{display:flex;align-items:center;gap:6px;flex:none;margin-inline-start:auto}
+.sellrow input{width:74px;flex:none}
+.lbrow .inf .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbrow .pt{min-width:42px}
+.bench button{min-width:0}
+.bench .pn{max-width:62px}
+.bench .pp{font-size:9.5px;max-width:64px;overflow-wrap:anywhere}
+.bench .avatar .rt{inset-inline-end:-4px}
+.plChip .pp{max-width:100%;overflow-wrap:anywhere;text-align:center}
+/* growth (player profile + training + lineup dot) */
+.growthBox{margin-top:12px;background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+.growthHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:900;font-size:13.5px}
+.growthHead .ic{width:17px;height:17px;color:var(--gold)}
+.growthStars{display:inline-flex;gap:2px;color:rgba(255,255,255,.30);margin-inline-start:auto}
+.growthStars .ic{width:16px;height:16px}
+.growthStars .on{color:#ffd94d}
+.growthBar{height:10px;background:rgba(0,0,0,.45);border-radius:99px;overflow:hidden;margin-top:9px}
+.growthBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#37e08b,#ffd94d)}
+.growthNote{font-size:12px;font-weight:700;line-height:1.9;color:var(--muted);margin-top:7px}
+.growthNote b{color:#ffe9a8}
+.growthDot{position:absolute;bottom:-3px;inset-inline-start:-3px;width:13px;height:13px;border-radius:50%;
+  background:#37e08b;border:2px solid #07301e;z-index:4}
+/* compact home (~1.3 screens at 360x740) */
+#view-home .guideReopen{margin-top:8px}
+.hero{margin-top:8px;padding:10px 12px 11px;border-radius:20px}
+.heroTeams{margin:5px 0 2px}
+.heroTeam .crestArt{width:46px;height:51px}
+.heroTeam .nm{font-size:13px}
+.heroTeam .pw{font-size:11px}
+.heroVs{width:34px;height:34px;font-size:12px}
+.heroStyle{font-size:11.5px;margin:1px 0 6px;line-height:1.65}
+.winCard{margin-top:7px;padding:8px 10px;border-radius:14px}
+.winHead{font-size:12.5px;line-height:1.65}
+.winFactors{gap:5px;margin-top:6px}
+.wf{font-size:10.5px;padding:4px 7px;line-height:1.55}
+.winGuideBtn{margin-top:6px;padding:6px;min-height:36px;font-size:12px}
+.countdownBox{margin-top:7px;padding:7px 8px;font-size:12.5px;border-radius:13px;line-height:1.7}
+.schedLink{margin-top:7px;padding:7px;min-height:38px;font-size:12.5px}
+.statStrip{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+.stripStat{padding:6px 4px 5px;border-radius:14px}
+.stripStat .v{font-size:17px}
+.stripStat .recbtn{white-space:normal;line-height:1.55;padding:2px 7px}
+.homeTiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.homeTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;
+  border-radius:17px;padding:10px 8px;background:linear-gradient(155deg,rgba(255,255,255,.10),transparent 42%),linear-gradient(160deg,#125c3a,#093f27);
+  border:1px solid var(--line);color:var(--text);font-weight:900;font-size:13.5px;min-height:78px;text-align:center;position:relative}
+.homeTile .ic{width:24px;height:24px;color:var(--gold)}
+.homeTile .htSub{font-size:11px;font-weight:800;color:var(--muted);line-height:1.6}
+.homeTile .htSub.hot{color:#ffe9a8}
+.homeTile .htDot{position:absolute;top:8px;inset-inline-end:8px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+  background:var(--red);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;line-height:1}
+.homeTiles .chestTile{padding:9px 11px;min-height:78px}
+.homeTiles .chestTile h3{font-size:13px}
+.homeTiles .chestTile .tileBtn{min-height:35px;padding:6px;margin-top:6px;font-size:12.5px}
+.homeTiles .chestNote{margin-top:4px;font-size:10.5px}
+.facLast{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.facLast .tile{padding:9px 10px}
+.facRow{display:flex;align-items:center;gap:7px;margin-top:7px;min-width:0}
+.facRow .art{width:44px;height:30px;flex:none;overflow:hidden;border-radius:8px}
+.facRow .art svg{width:100%;height:100%;display:block}
+.facRow .facTxt{flex:1;min-width:0}
+.facRow h3{font-size:12.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.facRow .infoTxt{font-size:10.5px;color:var(--muted);font-weight:750;line-height:1.6;overflow-wrap:anywhere}
+.facRow .lvl{margin:3px 0 0}
+.facRow .lvl i{width:13px;height:5px}
+.facRow .upbtn{flex:none;width:auto;margin-top:0;padding:7px 9px;min-height:38px;font-size:11.5px;border-radius:11px}
+.lastTile .score{font-size:21px}
+.financeWrap{margin-top:8px}
+.financeLine{min-height:42px;padding:8px 12px;font-size:13px}
+@media(max-width:340px){
+  .pcard .avatar{width:54px;height:54px}
+  .pcard .nm{font-size:13px}
+  .rtBadge{font-size:13.5px;padding:1px 9px}
+  .posChip{font-size:10.5px;padding:2px 7px}
+  .pcard .price{font-size:14.5px}
+  .sellrow input{width:66px}
+}
 </style>
 </head>
 <body>
@@ -689,37 +800,40 @@ svg.ic{vertical-align:-4px}
     </div>
 
     <div class="statStrip">
-      <div class="stripStat"><div class="v" id="stRank">–</div><div class="l">رتبه لیگ · <span id="stPoints">–</span> امتیاز</div></div>
-      <div class="stripStat"><div class="v" id="stStrength">–</div><div class="l">قدرت تیم</div></div>
+      <div class="stripStat"><div class="v" id="stRank">–</div><div class="l">رتبه لیگ</div></div>
+      <div class="stripStat"><div class="v" id="stPoints">–</div><div class="l">امتیاز لیگ</div></div>
       <div class="stripStat"><div class="v" id="energyTxt">–</div><div class="energybar"><i id="energyFill"></i></div><button class="recbtn" id="recoveryBtn"></button></div>
-      <div class="stripStat"><div class="v" id="seasonDayTxt">–</div><div class="l" id="roundTxt">بازی بعدی</div></div>
     </div>
 
-    <div class="tileGrid">
-      <div class="tile chestTile" id="chestCard"></div>
+    <div class="homeTiles" id="homeTiles"></div>
+
+    <div id="facGuide"></div>
+    <div class="facLast">
+      <div class="tile facTile">
+        <h3>امکانات باشگاه</h3>
+        <div class="facRow">
+          <div class="art" id="stadiumArt"></div>
+          <div class="facTxt">
+            <h3>ورزشگاه <span class="badge" id="stadiumLevelBadge"></span></h3>
+            <div class="lvl" id="stadiumLvl"></div>
+            <div class="infoTxt" id="stadiumInfo"></div>
+          </div>
+          <button class="upbtn" id="stadiumUp"></button>
+        </div>
+        <div class="facRow">
+          <div class="art" id="trainingArt"></div>
+          <div class="facTxt">
+            <h3>زمین تمرین <span class="badge" id="trainingLevelBadge"></span></h3>
+            <div class="lvl" id="trainingLvl"></div>
+            <div class="infoTxt" id="trainingInfo"></div>
+          </div>
+          <button class="upbtn" id="trainingUp"></button>
+        </div>
+      </div>
       <div class="tile lastTile" id="lastResultWrap"></div>
     </div>
 
-    <div id="facGuide"></div>
-    <div class="facGrid">
-      <div class="tile facTile">
-        <div class="art" id="stadiumArt"></div>
-        <h3>ورزشگاه <span class="badge" id="stadiumLevelBadge"></span></h3>
-        <div class="lvl" id="stadiumLvl"></div>
-        <div class="infoTxt" id="stadiumInfo"></div>
-        <button class="upbtn" id="stadiumUp"></button>
-      </div>
-      <div class="tile facTile">
-        <div class="art" id="trainingArt"></div>
-        <h3>تمرین <span class="badge" id="trainingLevelBadge"></span></h3>
-        <div class="lvl" id="trainingLvl"></div>
-        <div class="infoTxt" id="trainingInfo"></div>
-        <button class="upbtn" id="trainingUp"></button>
-      </div>
-    </div>
-
     <div class="financeWrap" id="financeCard"></div>
-    <div class="soon" id="soonRow"></div>
   </section>
 
   <!-- LINEUP -->
@@ -754,6 +868,12 @@ svg.ic{vertical-align:-4px}
           <option value="DEF">دفاع</option>
           <option value="MID">هافبک</option>
           <option value="ATT">حمله</option>
+        </select>
+        <select id="marketSort" aria-label="مرتب‌سازی بازار">
+          <option value="rating">قوی‌ترین اول</option>
+          <option value="priceAsc">ارزان‌ترین اول</option>
+          <option value="priceDesc">گران‌ترین اول</option>
+          <option value="age">جوان‌ترین اول</option>
         </select>
       </div>
       <div class="muted small" style="margin-top:12px">بازیکن‌ها را مدیران دیگر و خود بازی برای فروش گذاشته‌اند.</div>
@@ -857,8 +977,8 @@ svg.ic{vertical-align:-4px}
 
 <div id="authView"><div class="authCard">
   <div class="authBall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.4 2.5-1.3 4h-4.2l-1.3-4Z" fill="currentColor" stroke="none"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.5 19l-3.4-4.5M6.5 19l3.4-4.5M3.5 9.5l5.1 1"/></svg></div>
-  <h2 id="authTitle" style="text-align:center">ورود به لیگ آنلاین</h2>
-  <div class="sub2" style="text-align:center">با مدیران واقعی رقابت کن؛ بازی‌ها شنبه تا پنجشنبه ساعت ۱۱، ۱۶ و ۲۱ برگزار می‌شود و جمعه روز استراحت و تعیین لیگ‌هاست.</div>
+  <h2 id="authTitle" style="text-align:center">مستر اف سی</h2>
+  <div class="sub2" style="text-align:center">مدیر فوتبال آنلاین؛ با مدیران واقعی رقابت کن و باشگاهت را قهرمان کن.</div>
   <div id="authUserRow">
     <label for="authUser">نام کاربری (انگلیسی)</label>
     <input id="authUser" dir="ltr" autocomplete="username" placeholder="amir">
@@ -1215,12 +1335,10 @@ function bestStyleVs(oppStyle){
 }
 const MENTALITY_FA = {'-2':'دفاعی کامل','-1':'محتاط','0':'متعادل','1':'هجومی','2':'حمله همه‌جانبه'};
 /* ---------- weekly-season schedule: 18 matches, 6 days, 3/day ---------- */
-const MATCH_TIMES = ['11:00','16:00','21:00'];
 function scheduleInfo(round){
   const r = Math.max(1, Math.min(18, round || S.round));
   const day = Math.ceil(r/3), slot = (r-1) % 3;
-  return {round:r, day, slot, time:MATCH_TIMES[slot],
-          label:`روز ${fa(day)} از ۶ · ساعت ${faD(MATCH_TIMES[slot])}`};
+  return {round:r, day, slot, label:`بازی بعدی · روز ${fa(day)} از ۶`};
 }
 function isAvailable(p){ return p && !p.inj && !p.sus; }
 function unavailReason(p){
@@ -1452,8 +1570,7 @@ function migrateState(saved){
     s.nextOpp = firstOpp >= 0 ? firstOpp : 1;
   }
   if(s.recoveryKey === undefined) s.recoveryKey = null;
-  s.guidesDismissed = Array.isArray(s.guidesDismissed) ? s.guidesDismissed : [];
-  try{ s.guidesDismissed.forEach(k=>guidesDismissed.add(k)); }catch(e){}
+  s.guidesDismissed = []; /* guides always start closed (v0.11) */
   s.v = 4;
   return s;
 }
@@ -1589,6 +1706,7 @@ function renderChest(){
   if(online) ONLINE.chestShown = amt;
 }
 function tierRing(r){
+  if(r>=85) return '#ffd94d';
   if(r>=75) return '#22d3ee';
   if(r>=70) return '#ffc21c';
   if(r>=65) return '#cbd5e1';
@@ -1600,10 +1718,75 @@ function avatarHTML(p, cls, overlay){
   return `<div class="avatar ${cls||''}"${ring}>${playerAvatarSVG(p)}<img class="faceImg" src="${FACE_IMGS[faceIdxOf(p)]}" alt="" onload="var f=this.parentNode&&this.parentNode.querySelector('.faceFallback');if(f)f.style.display='none'" onerror="this.remove()">${num}${overlay||''}</div>`;
 }
 function tierColor(r){
+  if(r>=85) return 'linear-gradient(150deg,#3a2400,#b97e00 45%,#ffd94d 80%,#fff3b0)';
   if(r>=75) return 'linear-gradient(150deg,#2e1065,#7c3aed 55%,#06b6d4)';
   if(r>=70) return 'linear-gradient(150deg,#92400e,#f59e0b 55%,#fde68a)';
   if(r>=65) return 'linear-gradient(150deg,#475569,#94a3b8 55%,#e2e8f0)';
   return 'linear-gradient(150deg,#7c2d12,#b45309 55%,#d97706)';
+}
+/* ---------- player growth (v0.11) ----------
+   Backend may expose xp / potential / xp_next / potential_stars.
+   Everything degrades gracefully when absent: stars are derived
+   from age+rating and the progress bar is simply hidden. */
+function growthOf(p){
+  if(!p) return null;
+  const rating = Number(p.rating)||0, age = Number(p.age)||0;
+  const potential = p.potential!=null && isFinite(Number(p.potential))
+    ? Number(p.potential) : null;
+  let stars = p.potential_stars!=null && isFinite(Number(p.potential_stars))
+    ? Math.max(1, Math.min(5, Math.round(Number(p.potential_stars)))) : null;
+  if(stars==null){
+    const headroom = age<=20?14 : age<=23?10 : age<=26?6 : age<=29?3 : age<=31?1 : 0;
+    const capEst = potential!=null ? potential : rating+headroom;
+    stars = capEst>=88?5 : capEst>=83?4 : capEst>=78?3 : capEst>=72?2 : 1;
+    if(age>=32) stars = Math.min(stars,2);
+    else if(age>=30) stars = Math.min(stars,3);
+  }
+  const xp = p.xp!=null && isFinite(Number(p.xp)) ? Number(p.xp) : null;
+  const xpNext = p.xp_next!=null && isFinite(Number(p.xp_next)) && Number(p.xp_next)>0
+    ? Number(p.xp_next) : null;
+  const atCap = potential!=null && rating>=potential;
+  const hasProgress = xp!=null && xpNext!=null && !atCap;
+  const pct = atCap ? 100
+    : hasProgress ? Math.max(0, Math.min(100, Math.round(xp/xpNext*100))) : null;
+  const formRaw = p.form!=null ? p.form
+    : p.form_delta!=null ? p.form_delta
+    : p.rating_delta!=null ? p.rating_delta : null;
+  const form = formRaw!=null && isFinite(Number(formRaw)) && Number(formRaw)!==0
+    ? Number(formRaw) : null;
+  return {stars, potential, xp, xpNext, atCap, hasProgress, pct, form};
+}
+function starsHTML(n, cls){
+  return `<span class="${cls||'growthStars'}" role="img" aria-label="ظرفیت رشد ${fa(n)} از ۵">` +
+    [1,2,3,4,5].map(i=>`<span class="${i<=n?'on':''}">${I.star}</span>`).join('') + '</span>';
+}
+function growthDotHTML(p){
+  const g = growthOf(p);
+  return (g && g.pct!=null && g.pct>=70 && !g.atCap)
+    ? '<span class="growthDot" title="نزدیک قدرت بعدی"></span>' : '';
+}
+function growthBoxHTML(p){
+  const g = growthOf(p); if(!g) return '';
+  const age = Number(p.age)||0;
+  const formTxt = g.form==null ? ''
+    : g.form>0 ? ` · فرم رو به بالا (+${fa(g.form)})`
+    : ` · فرم رو به پایین (${fa(g.form)})`;
+  const progress = g.atCap
+    ? `<div class="growthBar"><i style="width:100%"></i></div>
+       <div class="growthNote"><b>به سقف توان رسیده</b>؛ قدرت فعلی ${fa(p.rating)}${g.potential!=null?' از سقف '+fa(g.potential):''} است.</div>`
+    : g.hasProgress
+    ? `<div class="growthBar"><i style="width:${g.pct}%"></i></div>
+       <div class="growthNote">پیشرفت تا قدرت بعدی: <b>${fa(g.xp)} از ${fa(g.xpNext)}</b> امتیاز رشد${g.potential!=null?' · سقف توان '+fa(g.potential):''}</div>`
+    : (g.potential!=null
+       ? `<div class="growthNote">سقف توان این بازیکن <b>${fa(g.potential)}</b> است؛ قدرت فعلی ${fa(p.rating)}.</div>` : '');
+  return `<div class="growthBox">
+    <div class="growthHead">${I.up}<span>ظرفیت رشد</span>${starsHTML(g.stars)}</div>
+    ${progress}
+    <div class="growthNote">بازی کردن، گل زدن، تمرین، سن کم و سطح امکانات تمرین رشد را سریع‌تر می‌کند.${formTxt}</div>
+    <div class="growthNote">${age>=30
+      ? 'در این سن رشد کند است و بالای ۳۰ سال افت قدرت ممکن است؛ روی تجربه‌اش حساب کن.'
+      : 'جوان‌ترها سریع‌تر رشد می‌کنند؛ بالای ۳۰ سال افت قدرت ممکن است.'}</div>
+  </div>`;
 }
 /* ---------- modal ---------- */
 function openModal(html){
@@ -1614,9 +1797,9 @@ function closeModal(){ $('#modalOverlay').classList.remove('open'); }
 $('#modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
 /* ---------- small dismissible guides ---------- */
 const GUIDE_TEXTS = {
-  home:'صندوق سکه هر ۶ دقیقه ۱ سکه پر می‌شود؛ وقتی پر شد دریافتش کن تا سکه‌ای هدر نرود. بازی‌ها شنبه تا پنجشنبه ساعت ۱۱، ۱۶ و ۲۱ است و جمعه استراحت.',
+  home:'صندوق سکه هر ۶ دقیقه ۱ سکه پر می‌شود؛ وقتی پر شد دریافتش کن تا سکه‌ای هدر نرود. بازی‌ها شنبه تا پنجشنبه است و جمعه استراحت.',
   lineup:'نشان هشدار یعنی بازیکن خارج از پست اصلی‌اش بازی می‌کند و قدرتش کم شده (مثلاً ۷۲←۷۸). روی هر بازیکن بزن تا پروفایلش را ببینی؛ «بهترین ترکیب» قوی‌ترین یازده نفر را خودش می‌چیند.',
-  league:'لیگ‌ها هرمی‌اند: رتبه اول صعود می‌کند و دو تیم آخر سقوط. بازی‌ها شنبه تا پنجشنبه ساعت ۱۱، ۱۶ و ۲۱؛ جمعه استراحت و تعیین لیگ‌های فصل تازه است.',
+  league:'لیگ‌ها هرمی‌اند: رتبه اول صعود می‌کند و دو تیم آخر سقوط. بازی‌ها شنبه تا پنجشنبه است؛ جمعه استراحت و تعیین لیگ‌های فصل تازه است.',
   trial:'این لیگ آزمایشی است: یک هفته اینجا بازی می‌کنی تا تیمت آماده شود؛ جمعه لیگ اصلی‌ات در هرم لیگ‌ها مشخص می‌شود و از شنبه فصل تازه شروع می‌شود.',
   market:'خرید: ۵٪ هزینه عقد قرارداد روی قیمت می‌آید. فروش: هزینه آگهی ۱٪ قیمت است و هنگام فروش ۸٪ مالیات کم می‌شود؛ قیمت باید بین ۶۰ تا ۱۸۰ درصد ارزش بازیکن باشد.',
   facilities:'ورزشگاه بزرگ‌تر یعنی بلیت بیشتر در بازی خانگی؛ زمین تمرین بهتر یعنی ریکاوری انرژی سریع‌تر. هر دو نگهداری هفتگی دارند.',
@@ -1627,33 +1810,26 @@ const GUIDE_TEXTS = {
   shop:'خرید سکه کاملاً اختیاری است؛ همه بخش‌های بازی رایگان‌اند و با بازی کردن هم سکه جمع می‌کنی.',
   leaderboard:'امتیاز مدیران از برد و مساوی، رتبه پایان فصل، صعود و آقای گل لیگ جمع می‌شود؛ هرچه دسته لیگ بالاتر باشد، امتیاز فصل بیشتر است.'
 };
+/* v0.11: every guide is closed on entry; «؟ راهنما» opens it for this
+   visit only. Old dismissed/open state is ignored on purpose. */
+let guidesOpen = new Set();
 let guidesDismissed = new Set();
-try{
-  const rawG = (typeof lsGet==='function') ? lsGet('fm-guides-dismissed') : null;
-  if(rawG) guidesDismissed = new Set(JSON.parse(rawG));
-}catch(e){}
 function guideHTML(key){
   if(!GUIDE_TEXTS[key]) return '';
-  if(guidesDismissed.has(key))
-    return `<button class="guideReopen" data-guide-open="${key}" aria-label="نمایش راهنما">؟ راهنما</button>`;
+  if(!guidesOpen.has(key))
+    return `<button class="guideReopen" data-guide-open="${key}" aria-expanded="false" aria-label="نمایش راهنما">؟ راهنما</button>`;
   return `<div class="guide"><span class="gTxt">${GUIDE_TEXTS[key]}</span><button class="gX" data-guide-dismiss="${key}" aria-label="بستن راهنما">×</button></div>`;
 }
 function renderGuide(elId, key){
   const el = document.getElementById(elId); if(!el) return;
   el.innerHTML = guideHTML(key);
   el.querySelectorAll('[data-guide-dismiss]').forEach(b=>b.addEventListener('click',()=>{
-    guidesDismissed.add(b.dataset.guideDismiss);
-    try{ lsSet('fm-guides-dismissed', JSON.stringify([...guidesDismissed])); }catch(e){}
-    S.guidesDismissed = [...guidesDismissed];
-    if(!(typeof ONLINE!=='undefined' && ONLINE.on)) save();
-    renderAll(); renderGuide(elId, key);
+    guidesOpen.delete(b.dataset.guideDismiss);
+    renderGuide(elId, key);
   }));
   el.querySelectorAll('[data-guide-open]').forEach(b=>b.addEventListener('click',()=>{
-    guidesDismissed.delete(b.dataset.guideOpen);
-    try{ lsSet('fm-guides-dismissed', JSON.stringify([...guidesDismissed])); }catch(e){}
-    S.guidesDismissed = [...guidesDismissed];
-    if(!(typeof ONLINE!=='undefined' && ONLINE.on)) save();
-    renderAll(); renderGuide(elId, key);
+    guidesOpen.add(b.dataset.guideOpen);
+    renderGuide(elId, key);
   }));
 }
 function renderGuides(){
@@ -1826,6 +2002,7 @@ function renderTraining(){
         <span class="badge">سطح زمین تمرین ${fa(t.training_level!=null?t.training_level:S.facilities.training.level)}</span>
       </div>
       <div class="v09note" style="margin-top:6px">انرژی تیم: ${fa(energy)}٪ · هر جلسه تمرین کمی انرژی کم می‌کند، ولی اثرش در بازی بعد دیده می‌شود.</div>
+      <div class="v09note" style="margin-top:2px">بازیکن‌های انتخاب‌شده از تمرین <b>امتیاز رشد</b> هم می‌گیرند و به قدرت بعدی نزدیک‌تر می‌شوند؛ جوان‌ترها سریع‌تر رشد می‌کنند و نقطه سبز یعنی نزدیک قدرت بعدی است.</div>
       ${buffs.length?`<div class="buffRow">${buffs.map(b=>
         `<span class="buffChip">${b[0]} +${fa(b[1])}٪ برای بازی بعد</span>`).join('')}</div>`
         :'<div class="v09note">هنوز اثر تمرینی برای بازی بعد نداری.</div>'}
@@ -1841,7 +2018,7 @@ function renderTraining(){
       const sel = V090.selected.has(String(p.id));
       const un = !isAvailable(p);
       return `<button class="plChip ${sel?'on':''}" data-train-player="${esc(p.id)}" ${un?'disabled':''} aria-pressed="${sel}">
-        ${avatarHTML(p)}<span class="pn">${esc(shortName(p.name))}</span>
+        ${avatarHTML(p,'',growthDotHTML(p))}<span class="pn">${esc(shortName(p.name))}</span>
         <span class="pp">${POS_SHORT[p.pos]||p.pos}${un?(p.inj?' · مصدوم':' · محروم'):''}</span>
         <span class="pr">${fa(p.rating)}</span></button>`;
     }).join('')}</div>
@@ -2125,6 +2302,7 @@ function showView(id){
   if(id==='training' && v090Stale('training',60000)) fetchTraining();
   if(id==='missions' && v090Stale('missions',60000)) fetchMissions();
   if(id==='shop'){ if(v090Stale('shop',60000)) fetchShop(); requestSkuPrices(); recoverPurchases(); }
+  guidesOpen.clear(); /* guides closed on every section entry */
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+id));
   renderNav(); renderAll(); window.scrollTo({top:0});
   if(id==='chat') renderChat(true);
@@ -2147,20 +2325,16 @@ function upgradeCost(kind){
 function renderHome(){
   renderRecap(); renderProblems(); renderChest();
   const opp = nextOpponent(), ts = teamStrength(), sch = scheduleInfo();
-  $('#stStrength').textContent = fa(ts);
   $('#stRank').textContent = fa(userRank());
   $('#stPoints').textContent = fa(userClub().pts);
   $('#energyTxt').textContent = fa(S.energy)+'٪';
   $('#energyFill').style.width = S.energy+'%';
-  const trialWait0 = (typeof ONLINE!=='undefined' && ONLINE.on) && isTrialLeague() && !(ONLINE.fixtures||[]).length;
-  $('#seasonDayTxt').textContent = trialWait0 ? '–' : fa(sch.day)+' از ۶';
-  $('#roundTxt').textContent = trialWait0 ? 'در انتظار شروع' : `بازی ${fa(S.round)} از ۱۸`;
   const home = isHomeRound();
   const online = typeof ONLINE!=='undefined' && ONLINE.on;
   const noNext = online && !ONLINE.nextFixture;
   const trialWait = online && isTrialLeague() && !(ONLINE.fixtures||[]).length;
   $('#schedTxt').textContent = trialWait ? 'لیگ آزمایشی'
-    : noNext ? 'جمعه استراحت' : (online ? divisionName(myDivision(),myGroupNo())+' · '+sch.label : sch.label);
+    : noNext ? 'جمعه استراحت' : sch.label;
   $('#venueTxt').textContent = trialWait ? 'در انتظار شروع فصل'
     : noNext ? 'شنبه فصل تازه' : (home ? 'بازی خانگی' : 'خارج از خانه');
   const homeName = home ? S.clubName : opp.name;
@@ -2225,21 +2399,18 @@ function renderHome(){
   su.disabled = st.level>=5 || S.coins < upgradeCost('stadium');
   tu.disabled = tr.level>=5 || S.coins < upgradeCost('training');
   renderWinCard();
-  const chatUnread = chatUnreadTotal();
   const claimable = missionsClaimable();
   const trainRem = (isOnline() && V090.training) ? Number(V090.training.remaining) : null;
-  $('#soonRow').innerHTML =
-    `<button class="solid" data-goto-view="training">${I.dumbbell}تمرین روزانه${trainRem!=null?`<span class="badge">${fa(trainRem)} جلسه مانده</span>`:'<span class="badge">قوی‌تر شو</span>'}</button>` +
-    `<button class="solid" data-goto-view="missions">${I.target}مأموریت‌ها${claimable?`<span class="badge">${fa(claimable)} جایزه آماده</span>`:'<span class="badge">جایزه بگیر</span>'}</button>` +
-    `<button class="solid" data-goto-view="leaderboard">${I.crown}رتبه‌بندی مدیران${LB.data&&LB.data.me?`<span class="badge">رتبه تو ${fa(LB.data.me.rank)}</span>`:'<span class="badge">امتیاز مدیران</span>'}</button>` +
-    (shopVisible() ? `<button class="solid" data-goto-view="shop">${I.shop}فروشگاه سکه<span class="badge">اختیاری</span></button>` : '') +
-    `<button data-goto-chat="1">${I.chat}گپ عمومی${chatUnread?`<span class="badge">${fa(chatUnread)} پیام جدید</span>`:'<span class="badge">مدیران لیگ</span>'}</button>` +
-    `<button data-soon="جام قهرمانی">${I.trophy}جام قهرمانی<span class="badge">به‌زودی</span></button>`;
-  document.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',()=>{
-    toast(`بخش «${b.dataset.soon}» در آپدیت‌های بعدی اضافه می‌شود`);
-  }));
-  document.querySelectorAll('[data-goto-chat]').forEach(b=>b.addEventListener('click',()=>showView('chat')));
-  document.querySelectorAll('[data-goto-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.gotoView)));
+  /* 2x2: training / missions / leaderboard / chest.
+     Chat stays on the header button; shop opens from the coin pill. */
+  $('#homeTiles').innerHTML =
+    `<button class="homeTile" data-goto-view="training">${I.dumbbell}<span>تمرین روزانه</span><span class="htSub${trainRem>0?' hot':''}">${trainRem!=null?fa(trainRem)+' جلسه مانده':'قوی‌تر شو'}</span></button>` +
+    `<button class="homeTile" data-goto-view="missions">${claimable?`<span class="htDot">${fa(claimable)}</span>`:''}${I.target}<span>مأموریت‌ها</span><span class="htSub${claimable?' hot':''}">${claimable?fa(claimable)+' جایزه قابل دریافت':'جایزه بگیر'}</span></button>` +
+    `<button class="homeTile" data-goto-view="leaderboard">${I.crown}<span>رتبه‌بندی مدیران</span><span class="htSub">${LB.data&&LB.data.me?'رتبه تو '+fa(LB.data.me.rank):'امتیاز مدیران'}</span></button>` +
+    `<div class="tile chestTile" id="chestCard"></div>`;
+  renderChest();
+  document.querySelectorAll('#homeTiles [data-goto-view]').forEach(b=>
+    b.addEventListener('click',()=>showView(b.dataset.gotoView)));
 }
 let financeOpen = false;
 function renderFinance(){
@@ -2428,7 +2599,7 @@ function renderLineup(){
     b.className = 'slot' + (selectedSlot===i ? ' sel' : '') + (penCls ? ' '+penCls : '');
     b.style.left = slot.x+'%'; b.style.top = slot.y+'%';
     b.setAttribute('aria-label', p.name+'، '+POS_SHORT[p.pos]+(pen?'، خارج از پست':'')); 
-    b.innerHTML = avatarHTML(p,'',`<span class="rt ${penCls}">${pen ? fa(eff)+'←'+fa(p.rating) : fa(eff)}</span>${statusTagHTML(p)}`) + `
+    b.innerHTML = avatarHTML(p,'',`<span class="rt ${penCls}">${pen ? fa(eff)+'←'+fa(p.rating) : fa(eff)}</span>${statusTagHTML(p)}${growthDotHTML(p)}`) + `
       <div class="pn">${esc(shortName(p.name))}</div>
       <div class="pp">${pen ? I.warn+' ' : ''}${POS_SHORT[p.pos]}</div>`;
     b.addEventListener('click',()=>tapStarter(i));
@@ -2444,7 +2615,7 @@ function renderLineup(){
     }
     return `
     <button data-bench="${p.id}" class="${isAvailable(p)?'':'unavail'} ${fit} ${String(selectedBenchId)===String(p.id)?'sel':''}">
-      ${avatarHTML(p,'',`<span class="rt">${fa(p.rating)}</span>${statusTagHTML(p)}`)}
+      ${avatarHTML(p,'',`<span class="rt">${fa(p.rating)}</span>${statusTagHTML(p)}${growthDotHTML(p)}`)}
       <div class="pn">${esc(shortName(p.name))}</div>
       <div class="pp">${POS_SHORT[p.pos]}</div>
     </button>`;
@@ -2558,6 +2729,7 @@ function openPlayerProfile(p, opts){
       <div class="stat"><div class="v">${fa(p.goals||0)}</div><div class="l">گل این فصل</div></div>
       <div class="stat"><div class="v">${fa(p.yel||0)}</div><div class="l">کارت زرد</div></div>
     </div>
+    ${growthBoxHTML(p)}
     <div style="margin-top:10px">
       <div class="finrow"><span>ارزش بازیکن</span><span>${fa(p.value||playerValue(p.rating,p.age,p.pos))} سکه</span></div>
       <div class="finrow"><span>دستمزد هر بازی</span><span>${fa(p.wage!=null?p.wage:wageOf(p))} سکه</span></div>
@@ -2601,24 +2773,33 @@ function renderMarket(){
 function renderBuy(){
   const q = ($('#searchInput').value||'').trim();
   const f = $('#posFilter').value;
+  const sortEl = $('#marketSort');
+  const sortMode = sortEl ? sortEl.value : 'rating';
   const list = S.market.filter(l=>{
     const p = l.player;
     if(q && !p.name.includes(q)) return false;
     if(f!=='ALL' && POS_GROUP[p.pos]!==f) return false;
     return true;
+  }).sort((a,b)=>{
+    if(sortMode==='priceAsc') return a.price-b.price || b.player.rating-a.player.rating;
+    if(sortMode==='priceDesc') return b.price-a.price || b.player.rating-a.player.rating;
+    if(sortMode==='age') return a.player.age-b.player.age || b.player.rating-a.player.rating;
+    return b.player.rating-a.player.rating || a.price-b.price;
   });
   $('#marketGrid').innerHTML = list.length ? list.map(l=>{
     const p = l.player;
-    return `<div class="pcard">
+    const star = p.rating>=85;
+    const g = growthOf(p);
+    return `<div class="pcard${star?' starCard':''}">
       <div class="top" data-market-player="${l.id}" style="background:${tierColor(p.rating)};cursor:pointer">
-        <span class="pos">${p.pos}</span><span class="bigrt">${fa(p.rating)}</span>
         ${avatarHTML(p)}
         <div class="nm">${esc(p.name)}</div>
+        <div class="pcRow"><span class="posChip"><bdi>${p.pos}</bdi>${POS_SHORT[p.pos]||POS_FA[p.pos]}</span><span class="rtBadge"><small>قدرت</small>${fa(p.rating)}</span>${star?`<span class="starTag">${I.star}ستاره</span>`:''}</div>
+        ${g?starsHTML(g.stars,'pcStars'):''}
       </div>
-      <div class="meta"><span>${POS_FA[p.pos]}</span><span>${fa(p.age)} ساله</span></div>
+      <div class="meta"><span>${fa(p.age)} ساله</span><span>دستمزد ${fa(p.wage!=null?p.wage:wageOf(p))} سکه</span></div>
       <div class="seller">${l.isHouse ? I.house+'<span>فروشنده: از طرف بازی</span>'
         : `<button class="profileLink" data-profile="${esc(l.sellerId||'')}" data-profile-name="${esc(l.mine?S.clubName:l.seller)}">${crestHTML(l.mine?S.clubName:l.seller,l.mine,'',l.mine?S.logo:l.sellerLogo)}<span class="nmTxt">${l.mine ? '<span class="mineTag">آگهی من</span>' : 'فروشنده: '+esc(l.seller)}</span></button>`}</div>
-      <div class="seller">دستمزد: ${fa(wageOf(p))} سکه در هر بازی</div>
       <div class="price">${I.coin}${fa(l.price)} سکه</div>
       <div class="act">${l.mine
         ? `<button class="cancelbtn" data-cancel="${l.id}">لغو آگهی</button>`
@@ -2709,10 +2890,10 @@ function renderSell(){
                   : `<div class="mt" id="net-${p.id}">پس از مالیات دریافتی شما: ${fa(Math.round(p.value*0.92))} سکه</div>`}
       </div>
       ${listing
-        ? `<div style="text-align:center"><div style="color:var(--gold);font-weight:900">${fa(listing.price)}</div><div class="muted small">سکه</div></div>
-           <button class="cbtn" data-cancel="${listing.id}">لغو</button>`
-        : `<input type="number" inputmode="numeric" min="100" step="10" value="${p.value}" id="price-${p.id}" aria-label="قیمت فروش ${esc(p.name)}">
-           <button class="sbtn" data-sell="${p.id}">آگهی کن</button>`}
+        ? `<div class="sellActs"><div style="text-align:center"><div style="color:var(--gold);font-weight:900">${fa(listing.price)}</div><div class="muted small">سکه</div></div>
+           <button class="cbtn" data-cancel="${listing.id}">لغو</button></div>`
+        : `<div class="sellActs"><input type="number" inputmode="numeric" min="100" step="10" value="${p.value}" id="price-${p.id}" aria-label="قیمت فروش ${esc(p.name)}">
+           <button class="sbtn" data-sell="${p.id}">آگهی کن</button></div>`}
     </div>`;
   }).join('');
   S.squad.forEach(p=>{
@@ -2747,12 +2928,18 @@ function cancelListing(listingId){
 /* ---------- league + leaderboard ---------- */
 let leagueTab = 'table';
 let fixturesFilter = 'all';
+function scrubMatchTimes(text){
+  return String(text||'')
+    .replace(/ساعت\s*[۰-۹0-9]{1,2}([:٫][۰-۹0-9]{2})?(\s*،\s*[۰-۹0-9]{1,2})*(\s*و\s*[۰-۹0-9]{1,2})?/g,'')
+    .replace(/\b(11|16|21):00\b/g,'')
+    .replace(/\s{2,}/g,' ').replace(/\s+([؛،.])/g,'$1').trim();
+}
 function faKickoff(ts){
   try{
     return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',
-      weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})
+      weekday:'long', day:'numeric', month:'long'})
       .format(new Date(ts));
-  }catch(e){ return chatTime(ts); }
+  }catch(e){ return ''; }
 }
 function renderFixtures(){
   const listEl = $('#fixturesList'); if(!listEl) return;
@@ -2972,7 +3159,7 @@ function renderLeague(){
       else parts.push('رتبه اول قهرمان لیگ برتر می‌شود');
       if(div<maxDiv) parts.push('دو تیم آخر سقوط می‌کنند');
     }
-    parts.push('بازی‌ها شنبه تا پنجشنبه ساعت ۱۱، ۱۶ و ۲۱؛ جمعه استراحت و تعیین لیگ‌ها، شنبه فصل تازه.');
+    parts.push('بازی‌ها شنبه تا پنجشنبه؛ جمعه استراحت و تعیین لیگ‌ها، شنبه فصل تازه.');
     legendEl.textContent = parts.join(' · ');
   }
   const gbAll = goldenBootList();
@@ -3318,7 +3505,7 @@ function showSeasonEnd(info){
       ${info.goldenBoot ? `آقای گل فصل: <b>${esc(info.goldenBoot.name)}</b> از ${esc(info.goldenBoot.club)} با ${fa(info.goldenBoot.goals)} گل${info.goldenBoot.mine?' — از تیم تو!':''}<br>` : ''}
       بازیکن‌ها یک سال بزرگ‌تر شدند؛ جوان‌ها ممکن است قوی‌تر و باتجربه‌ها کمی ضعیف‌تر شده باشند.<br>
       امروز روز هفتم است: استراحت و نقل‌وانتقالات. تیمت را برای فصل ${fa(S.season)} آماده کن؛
-      اولین بازی فصل جدید فردا ساعت ${faD('11:00')} است و جدول از صفر شروع می‌شود.
+      اولین بازی فصل جدید فردا است و جدول از صفر شروع می‌شود.
     </div>
     <div class="btnrow"><button class="goldbtn" id="mSeasonOk">شروع فصل ${fa(S.season)}</button></div>`);
   $('#mSeasonOk').addEventListener('click',()=>{ closeModal(); showView('home'); });
@@ -3466,7 +3653,7 @@ const AMBIENT_LINES = [
   'انرژی تیمم بعد از سه بازی پشت سر هم ته کشیده؛ ریکاوری رو دست‌کم نگیرید.',
   'جدول این فصل خیلی نزدیکه؛ یه برد آدم رو چند رتبه جابه‌جا می‌کنه.',
   'دروازه‌بان خوب نصف تیمه؛ تو بازار یه گزینه خوب دیدم ولی قیمتش بالاست.',
-  'بازی ساعت ۲۱ امشب رو از دست ندید، نبرد صدر جدوله.',
+  'بازی بعدی رو از دست ندید، نبرد صدر جدوله.',
   'من سبکم رو عوض کردم و نتیجه‌اش رو گرفتم؛ ضد تاکتیک حریف رو حتماً چک کنید.',
   'آقای گل فصل امسال کی می‌شه به نظرتون؟ رقابت خیلی نزدیکه.',
   'ورزشگاه رو ارتقا دادم، درآمد بلیت بازی خانگی محسوس بیشتر شد.'
@@ -3557,7 +3744,7 @@ function publicReplyText(userText){
   return pick([
     'حرف حسابیه، موافقم',
     'موافقم؛ این فصل لیگ خیلی جذاب شده.',
-    'راستی بازی بعدی‌ت با کیه؟ ساعت چند بازی داری؟',
+    'راستی بازی بعدی‌ت با کیه؟',
     'منم همین فکر رو می‌کردم. موفق باشی مدیر!',
     'جالبه! بقیه مدیران نظرتون چیه؟'
   ]);
@@ -4157,7 +4344,7 @@ function maybeShowHints(){
   const done = ()=>{ try{ lsSet('fm-hints-seen','1'); }catch(e){} closeModal(); };
   openModal(`<h3>${I.ball} خوش آمدی به لیگ!</h3>
     <div class="hintStep"><span class="n">۱</span><span><b>ترکیب را بچین</b><br>از بخش «ترکیب» بهترین بازیکن‌ها و سبک تیم را انتخاب کن.</span></div>
-    <div class="hintStep"><span class="n">۲</span><span><b>بازی‌ها ساعت ۱۱، ۱۶ و ۲۱</b><br>شنبه تا پنجشنبه روزی سه بازی داری؛ جمعه استراحت و تعیین لیگ‌هاست و شنبه فصل تازه شروع می‌شود.</span></div>
+    <div class="hintStep"><span class="n">۲</span><span><b>روزهای بازی</b><br>شنبه تا پنجشنبه روزی سه بازی داری؛ جمعه استراحت و تعیین لیگ‌هاست و شنبه فصل تازه شروع می‌شود.</span></div>
     <div class="hintStep"><span class="n">۳</span><span><b>از بازار بازیکن بخر</b><br>تیمت را قوی‌تر کن و در جدول بالا برو؛ رتبه اول صعود می‌کند.</span></div>
     <div class="btnrow">
       <button class="ghostbtn" id="hintSkip">رد کردن</button>
@@ -4179,8 +4366,8 @@ function openPrivacy(){
 }
 
 /* ---------- settings / rename ---------- */
-const APP_VERSION = '0.10.0';
-const APP_VERSION_FA = '۰٫۱۰٫۰';
+const APP_VERSION = '0.11.0';
+const APP_VERSION_FA = '۰٫۱۱٫۰';
 function openSettings(){
   if(!(typeof ONLINE!=='undefined' && ONLINE.on)){ showAuth('login'); return; }
   if(true){
@@ -4189,7 +4376,7 @@ function openSettings(){
       <div class="resLine"><span>${esc(c.name||'باشگاه')}</span>
       <button class="dmBtn" data-unblock="${esc(c.id)}">رفع مسدودیت</button></div>`).join('');
     openModal(`<h3>تنظیمات</h3>
-      <div class="muted small">${esc(divisionName(myDivision(),myGroupNo()))} · باشگاه «${esc(S.clubName)}» · بازی‌ها شنبه تا پنجشنبه ساعت ۱۱، ۱۶ و ۲۱</div>
+      <div class="muted small">${esc(divisionName(myDivision(),myGroupNo()))} · باشگاه «${esc(S.clubName)}» · بازی‌ها شنبه تا پنجشنبه، جمعه استراحت</div>
       <div class="setRow"><label for="setClubName">نام باشگاه (${renameCost})</label>
         <input type="text" id="setClubName" maxlength="40" value="${esc(S.clubName)}">
         <div class="rowBtns"><button class="goldbtn" id="setRename">تغییر نام · ${renameCost}</button></div></div>
@@ -4224,7 +4411,7 @@ function openSettings(){
       <div class="setRow"><button class="dangerBtn" id="mDelete">حذف حساب</button></div>
       <div class="setRow"><label>پشتیبانی</label>
         <div class="muted small">پشتیبانی: <span dir="ltr">support@amirtoons.ir</span></div></div>
-      <div class="muted small" style="text-align:center;margin-top:14px">نسخه ${APP_VERSION_FA}</div>`);
+      <div class="muted small" style="text-align:center;margin-top:14px">مستر اف سی · نسخه ${APP_VERSION_FA}</div>`);
     const designer = makeLogoDesigner($('#setLogo'), S.logo, S.clubName);
     renderGuide('settingsGuide','settings');
     $('#mClose').addEventListener('click', closeModal);
@@ -4420,7 +4607,9 @@ function mapPlayer(p){
   return {id:p.id, name:p.name, pos:p.pos, age:p.age, rating:p.rating, number:p.number,
     color:AV_COLORS[Math.abs(String(p.id).charCodeAt(0))%AV_COLORS.length],
     faceIdx:p.face_idx, value:p.value, wage:p.wage, goals:p.goals_season||0,
-    inj:p.inj_rounds||0, sus:p.sus_rounds||0, yel:p.yellow_cards||0};
+    inj:p.inj_rounds||0, sus:p.sus_rounds||0, yel:p.yellow_cards||0,
+    xp:p.xp, potential:p.potential, xp_next:p.xp_next,
+    potential_stars:p.potential_stars, form:p.form};
 }
 async function loadOnline(quiet){
   if(ONLINE.loading) return ONLINE.on;
@@ -4577,7 +4766,8 @@ async function loadOnline(quiet){
            :((m.author_name||'').split(' · ')[1]||(m.kind==='system'?'':'')),
       manager:(m.author_name||'').split(' · ')[0] ||
               (m.club_id&&clubById[m.club_id]?clubById[m.club_id].manager_name:'مدیر'),
-      text:m.body, ts:new Date(m.created_at).getTime(),
+      text:m.kind==='system' ? scrubMatchTimes(m.body) : m.body,
+      ts:new Date(m.created_at).getTime(),
       likes:lm.count[m.id]||0, liked:lm.mineSet.has(m.id),
       mine:m.club_id===club.id, sys:m.kind==='system'});
     /* keep optimistic pending messages across reloads */
@@ -4657,6 +4847,8 @@ async function loadOnline(quiet){
         mine:!l.is_house && l.seller_club_id===club.id,
         player:mapPlayer({id:l.player_id,name:l.name,pos:l.pos,age:l.age,rating:l.rating,
           number:l.number,face_idx:l.face_idx,value:l.value,wage:l.wage,
+          xp:l.xp,potential:l.potential,xp_next:l.xp_next,
+          potential_stars:l.potential_stars,form:l.form,
           goals_season:0,inj_rounds:l.inj_rounds,sus_rounds:l.sus_rounds,yellow_cards:0})})),
       clubs:clubsArr,
       leagueScorers:(gb||[]).filter(g=>g.club_id!==club.id)
@@ -4670,7 +4862,7 @@ async function loadOnline(quiet){
             publicUnread, leagueUnread, lastAmbientAt:Date.now()},
       facilities:{stadium:{level:club.stadium_level,capacity:6000*club.stadium_level},
                   training:{level:club.training_level}},
-      nextId:100000, guidesDismissed:[...guidesDismissed]
+      nextId:100000, guidesDismissed:[]
     });
     if(draftSnap){
       /* keep the unsaved draft on top of the fresh account state */
@@ -4740,10 +4932,11 @@ function countdownText(){
   const ms = ONLINE.kickoffAt - Date.now();
   if(ms <= 0) return 'مسابقه در حال برگزاری است؛ نتیجه به‌زودی می‌آید…';
   const s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
-  const t = new Date(ONLINE.kickoffAt).toLocaleTimeString('fa-IR',
-    {timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'});
-  return `سوت بازی ساعت ${t} · ${h>0?fa(h)+' ساعت و ':''}${fa(m)} دقیقه و ${fa(sec)} ثانیه دیگر` +
-    (ms < 5*60000 ? ' · ترکیب قفل شده' : '');
+  const dur = h>=24 ? fa(Math.floor(h/24))+' روز و '+fa(h%24)+' ساعت'
+    : h>0 ? fa(h)+' ساعت و '+fa(m)+' دقیقه'
+    : m>0 ? fa(m)+' دقیقه و '+fa(sec)+' ثانیه'
+    : fa(sec)+' ثانیه';
+  return `تا بازی بعدی: ${dur}` + (ms < 5*60000 ? ' · ترکیب قفل شده' : '');
 }
 function updateCountdown(){
   const box = $('#countdownBox');
@@ -5115,6 +5308,8 @@ document.querySelectorAll('[data-back-home]').forEach(b=>
 $('#editNameBtn').addEventListener('click', openSettings);
 $('#searchInput').addEventListener('input', renderBuy);
 $('#posFilter').addEventListener('change', renderBuy);
+const marketSortEl = $('#marketSort');
+if(marketSortEl) marketSortEl.addEventListener('change', renderBuy);
 $('#publicSend').addEventListener('click', sendPublic);
 $('#publicInput').addEventListener('input', e=>{ publicDraft = e.target.value; });
 $('#publicInput').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendPublic(); } });
